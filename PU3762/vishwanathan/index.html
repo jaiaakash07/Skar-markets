@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Vishwanathan · PU3762 markets</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Segoe UI,Roboto,Arial,sans-serif;background:#f3f5f8;color:#16202c}
+header{background:#1F3864;color:#fff;padding:9px 12px}header h1{margin:0;font-size:16px}header .s{font-size:12px;opacity:.85;margin-top:2px}
+.bar{height:6px;background:#ffffff33;border-radius:4px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#4ade80;width:0}
+#map{height:46vh;min-height:260px}
+.tools{display:flex;gap:6px;padding:8px 10px;flex-wrap:wrap}
+.tools button,.tools a{flex:1;min-width:110px;border:0;border-radius:10px;padding:10px 8px;font-size:14px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.b1{background:#2563eb;color:#fff}.b2{background:#16a34a;color:#fff}.b3{background:#fff;color:#1F3864;border:1px solid #c9d3e0!important}
+#next{margin:0 10px 8px;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px #0002;font-size:14px;display:none}
+#next b{font-size:15px}#next a{display:inline-block;margin-top:6px;background:#2563eb;color:#fff;border-radius:8px;padding:7px 12px;text-decoration:none;font-weight:600}
+.maps{padding:0 10px 6px;display:flex;flex-wrap:wrap;gap:6px}.maps a{background:#e8f0fe;color:#1a56db;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;text-decoration:none}
+h2{font-size:14px;margin:10px 12px 6px;color:#334155}
+#list{padding:0 10px 40px}
+.m{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:9px 10px;margin:6px 0;box-shadow:0 1px 2px #0001}
+.m.done{opacity:.55}.m .n{min-width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.m .t{flex:1;min-width:0}.m .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m .t small{color:#64748b;font-size:12px}
+.m .go{background:#2563eb;color:#fff;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:600;text-decoration:none}
+.m .ck{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer}
+.m.done .ck{background:#16a34a;color:#fff;border-color:#16a34a}
+.me{width:16px;height:16px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px #2563eb88}
+.num{background:transparent;border:0}.num div{width:24px;height:24px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 3px #0006}
+#msg{font-size:12px;color:#b91c1c;padding:0 12px}
+</style></head><body>
+<header><h1 id="h"></h1><div class="s" id="sub"></div><div class="bar"><i id="prog"></i></div></header>
+<div id="map"></div>
+<div class="tools">
+  <button class="b1" id="loc">📍 Where am I?</button>
+  <a class="b2" id="form" target="_blank">📋 Open form</a>
+  <button class="b3" id="fit">🗺️ All markets</button>
+</div>
+<div id="msg"></div>
+<div id="next"></div>
+<h2>Google Maps routes (open one by one, tap Start)</h2>
+<div class="maps" id="maps"></div>
+<h2>My markets (tap ✓ after finishing a market)</h2>
+<div id="list"></div>
+<script>
+const D={"wd": "PU3762", "name": "Vishwanathan", "slug": "vishwanathan", "c": "#e6194b", "form": "https://forms.gle/4AteiUPHDyEKMoaA8", "links": [{"k": 1, "a": 1, "b": 9, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=17.623021,76.996711&waypoints=17.430022,76.973055%7C17.480379,76.915494%7C17.516326,76.874698%7C17.514247,76.893670%7C17.519803,76.914828%7C17.524009,76.932956%7C17.544534,76.960204%7C17.600869,76.963673"}, {"k": 2, "a": 10, "b": 18, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=17.633997,77.121294&waypoints=17.685764,76.994041%7C17.659866,77.031404%7C17.662475,77.060269%7C17.620333,77.056671%7C17.644908,77.073768%7C17.659612,77.092882%7C17.668632,77.115328%7C17.637343,77.135543"}, {"k": 3, "a": 19, "b": 27, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=17.476526,76.974008&waypoints=17.612966,77.111296%7C17.558559,77.118324%7C17.534422,77.082299%7C17.524275,77.056364%7C17.526822,77.028762%7C17.539863,77.015940%7C17.529492,76.974935%7C17.489312,76.957815"}, {"k": 4, "a": 28, "b": 32, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=17.751294,77.556829&waypoints=17.303280,77.200622%7C17.343276,77.194218%7C17.764413,77.507208%7C17.752000,77.518427"}], "m": [{"v": 1, "id": "PU3762-M01182", "n": "Harasura", "cat": "Big · Near", "pop": 1695, "lat": 17.430022, "lon": 76.973055}, {"v": 2, "id": "PU3762-M00892", "n": "Market_809", "cat": "Small · Near", "pop": 581, "lat": 17.480379, "lon": 76.915494}, {"v": 3, "id": "PU3762-M00725", "n": "Kannura", "cat": "Small · Far", "pop": 304, "lat": 17.516326, "lon": 76.874698}, {"v": 4, "id": "PU3762-M00734", "n": "Bhusanagi", "cat": "Small · Far", "pop": 525, "lat": 17.514247, "lon": 76.89367}, {"v": 5, "id": "PU3762-M00706", "n": "Mahagaon", "cat": "Big · Far", "pop": 1167, "lat": 17.519803, "lon": 76.914828}, {"v": 6, "id": "PU3762-M00690", "n": "Market_619", "cat": "Small · Far", "pop": 389, "lat": 17.524009, "lon": 76.932956}, {"v": 7, "id": "PU3762-M00589", "n": "Navadagi", "cat": "Small · Far", "pop": 361, "lat": 17.544534, "lon": 76.960204}, {"v": 8, "id": "PU3762-M00314", "n": "Okali", "cat": "Big · Far", "pop": 1019, "lat": 17.600869, "lon": 76.963673}, {"v": 9, "id": "PU3762-M00195", "n": "Bachanala", "cat": "Small · Far", "pop": 593, "lat": 17.623021, "lon": 76.996711}, {"v": 10, "id": "PU3762-M00049", "n": "Kalamandaragi", "cat": "Small · Far", "pop": 411, "lat": 17.685764, "lon": 76.994041}, {"v": 11, "id": "PU3762-M00100", "n": "Dongaragaon", "cat": "Small · Far", "pop": 656, "lat": 17.659866, "lon": 77.031404}, {"v": 12, "id": "PU3762-M00089", "n": "Kinnisadaka", "cat": "Big · Far", "pop": 851, "lat": 17.662475, "lon": 77.060269}, {"v": 13, "id": "PU3762-M00205", "n": "Maragutti", "cat": "Small · Far", "pop": 730, "lat": 17.620333, "lon": 77.056671}, {"v": 14, "id": "PU3762-M00121", "n": "Dhorajambaga", "cat": "Small · Far", "pop": 426, "lat": 17.644908, "lon": 77.073768}, {"v": 15, "id": "PU3762-M00095", "n": "Gobbarawadi", "cat": "Small · Far", "pop": 442, "lat": 17.659612, "lon": 77.092882}, {"v": 16, "id": "PU3762-M00077", "n": "Nelakuda", "cat": "Small · Far", "pop": 402, "lat": 17.668632, "lon": 77.115328}, {"v": 17, "id": "PU3762-M00138", "n": "Market_105", "cat": "Small · Far", "pop": 401, "lat": 17.637343, "lon": 77.135543}, {"v": 18, "id": "PU3762-M00154", "n": "Patawada", "cat": "Small · Far", "pop": 675, "lat": 17.633997, "lon": 77.121294}, {"v": 19, "id": "PU3762-M00234", "n": "Sonta", "cat": "Big · Far", "pop": 1767, "lat": 17.612966, "lon": 77.111296}, {"v": 20, "id": "PU3762-M00515", "n": "Chengata", "cat": "Big · Far", "pop": 1539, "lat": 17.558559, "lon": 77.118324}, {"v": 21, "id": "PU3762-M00631", "n": "Market_566", "cat": "Small · Far", "pop": 382, "lat": 17.534422, "lon": 77.082299}, {"v": 22, "id": "PU3762-M00682", "n": "Gogi", "cat": "Small · Far", "pop": 467, "lat": 17.524275, "lon": 77.056364}, {"v": 23, "id": "PU3762-M00670", "n": "Jivanagi", "cat": "Big · Far", "pop": 1335, "lat": 17.526822, "lon": 77.028762}, {"v": 24, "id": "PU3762-M00608", "n": "Belura", "cat": "Small · Far", "pop": 404, "lat": 17.539863, "lon": 77.01594}, {"v": 25, "id": "PU3762-M00663", "n": "Holakunda", "cat": "Big · Far", "pop": 926, "lat": 17.529492, "lon": 76.974935}, {"v": 26, "id": "PU3762-M00858", "n": "Yankkanchi", "cat": "Small · Far", "pop": 393, "lat": 17.489312, "lon": 76.957815}, {"v": 27, "id": "PU3762-M00907", "n": "Harakanchi", "cat": "Small · Far", "pop": 765, "lat": 17.476526, "lon": 76.974008}, {"v": 28, "id": "PU3762-M03342", "n": "Kodadura", "cat": "Big · Far", "pop": 2014, "lat": 17.30328, "lon": 77.200622}, {"v": 29, "id": "PU3762-M02282", "n": "Rajapura", "cat": "Big · Far", "pop": 814, "lat": 17.343276, "lon": 77.194218}, {"v": 30, "id": "PU3762-M00014", "n": "Mannalli", "cat": "Big · Far", "pop": 3878, "lat": 17.764413, "lon": 77.507208}, {"v": 31, "id": "PU3762-M00030", "n": "Chinthalagera", "cat": "Small · Far", "pop": 453, "lat": 17.752, "lon": 77.518427}, {"v": 32, "id": "PU3762-M00031", "n": "Barura", "cat": "Big · Far", "pop": 1671, "lat": 17.751294, "lon": 77.556829}]};
+const KEY='done_'+D.wd+'_'+D.slug;
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+document.getElementById('h').textContent=D.name+' · '+D.wd;
+document.getElementById('form').href=D.form||'#';
+if(!D.form)document.getElementById('form').style.display='none';
+const map=L.map('map',{zoomControl:true});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'});
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+L.control.layers({'Street':osm,'Satellite':sat}).addTo(map);
+const pts=D.m.map(m=>[m.lat,m.lon]);
+L.polyline(pts,{color:D.c,weight:3,opacity:.7,dashArray:'6 6'}).addTo(map);
+const icon=(m)=>L.divIcon({className:'num',iconSize:[24,24],iconAnchor:[12,12],html:`<div style="background:${done[m.id]?'#16a34a':D.c}">${m.v}</div>`});
+const nav=(m)=>`https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${m.lat},${m.lon}`;
+const markers=D.m.map(m=>L.marker([m.lat,m.lon],{icon:icon(m)}).addTo(map)
+  .bindPopup(`<b>${m.v}. ${m.n}</b><br>${m.cat}<br>${m.pop.toLocaleString('en-IN')} people<br><a target="_blank" href="${nav(m)}">Navigate ↗</a>`));
+const fitAll=()=>map.fitBounds(L.latLngBounds(pts).pad(.1));fitAll();
+document.getElementById('fit').onclick=fitAll;
+document.getElementById('maps').innerHTML=D.links.map(l=>`<a target="_blank" href="${l.url}">Map ${l.k} · markets ${l.a}–${l.b}</a>`).join('');
+let me=null,meMarker=null,acc=null,followed=false;
+const km=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+function render(){
+  const n=Object.keys(done).filter(k=>done[k]).length;
+  document.getElementById('sub').textContent=`${D.m.length} markets · ${n} done · ${D.m.length-n} left`;
+  document.getElementById('prog').style.width=(100*n/D.m.length)+'%';
+  document.getElementById('list').innerHTML=D.m.map(m=>{
+    const d=me?` · ${km(me[0],me[1],m.lat,m.lon).toFixed(1)} km away`:'';
+    return `<div class="m ${done[m.id]?'done':''}"><div class="n" style="background:${done[m.id]?'#16a34a':D.c}">${m.v}</div>
+      <div class="t"><b>${m.n}</b><small>${m.cat}${d}</small></div>
+      <a class="go" target="_blank" href="${nav(m)}">Go</a><button class="ck" data-id="${m.id}">✓</button></div>`}).join('');
+  document.querySelectorAll('.ck').forEach(b=>b.onclick=()=>{const id=b.dataset.id;done[id]=!done[id];save();
+    const i=D.m.findIndex(x=>x.id===id);markers[i].setIcon(icon(D.m[i]));render();});
+  const nx=document.getElementById('next');
+  const todo=D.m.filter(m=>!done[m.id]);
+  if(!todo.length){nx.style.display='block';nx.innerHTML='<b>🎉 All markets done!</b>';return;}
+  let pick=todo[0],txt='Next on your route';
+  if(me){pick=todo.reduce((a,b)=>km(me[0],me[1],a.lat,a.lon)<=km(me[0],me[1],b.lat,b.lon)?a:b);txt='Nearest market not done';}
+  nx.style.display='block';
+  nx.innerHTML=`${txt}:<br><b>${pick.v}. ${pick.n}</b>${me?' · '+km(me[0],me[1],pick.lat,pick.lon).toFixed(1)+' km':''}<br><a target="_blank" href="${nav(pick)}">Navigate ↗</a>`;
+}
+document.getElementById('loc').onclick=()=>{
+  const msg=document.getElementById('msg');msg.textContent='';
+  if(!navigator.geolocation){msg.textContent='Location is not available on this phone/browser.';return;}
+  msg.style.color='#334155';msg.textContent='Finding your location… (turn GPS / Location ON)';followed=false;
+  navigator.geolocation.watchPosition(p=>{
+    me=[p.coords.latitude,p.coords.longitude];msg.textContent='';
+    if(!meMarker){meMarker=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:1000}).addTo(map).bindTooltip('You are here');
+      acc=L.circle(me,{radius:p.coords.accuracy,color:'#2563eb',weight:1,fillOpacity:.1}).addTo(map);}
+    else{meMarker.setLatLng(me);acc.setLatLng(me).setRadius(p.coords.accuracy);}
+    if(!followed){map.setView(me,13);followed=true;}
+    render();
+  },e=>{msg.style.color='#b91c1c';msg.textContent='Could not get location: '+e.message+'. Turn Location ON and allow it for this page.';},
+  {enableHighAccuracy:true,maximumAge:15000,timeout:20000});
+};
+render();
+</script></body></html>
