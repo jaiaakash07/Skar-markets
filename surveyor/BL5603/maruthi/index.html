@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Maruthi · BL5603 markets</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Segoe UI,Roboto,Arial,sans-serif;background:#f3f5f8;color:#16202c}
+header{background:#1F3864;color:#fff;padding:9px 12px}header h1{margin:0;font-size:16px}header .s{font-size:12px;opacity:.85;margin-top:2px}
+.bar{height:6px;background:#ffffff33;border-radius:4px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#4ade80;width:0}
+#map{height:46vh;min-height:260px}
+.tools{display:flex;gap:6px;padding:8px 10px;flex-wrap:wrap}
+.tools button,.tools a{flex:1;min-width:110px;border:0;border-radius:10px;padding:10px 8px;font-size:14px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.b1{background:#2563eb;color:#fff}.b2{background:#16a34a;color:#fff}.b3{background:#fff;color:#1F3864;border:1px solid #c9d3e0!important}
+#next{margin:0 10px 8px;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px #0002;font-size:14px;display:none}
+#next b{font-size:15px}#next a{display:inline-block;margin-top:6px;background:#2563eb;color:#fff;border-radius:8px;padding:7px 12px;text-decoration:none;font-weight:600}
+.maps{padding:0 10px 6px;display:flex;flex-wrap:wrap;gap:6px}.maps a{background:#e8f0fe;color:#1a56db;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;text-decoration:none}
+h2{font-size:14px;margin:10px 12px 6px;color:#334155}
+#list{padding:0 10px 40px}
+.m{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:9px 10px;margin:6px 0;box-shadow:0 1px 2px #0001}
+.m.done{opacity:.55}.m .n{min-width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.m .t{flex:1;min-width:0}.m .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m .t small{color:#64748b;font-size:12px}
+.m .go{background:#2563eb;color:#fff;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:600;text-decoration:none}
+.m .ck{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer}
+.m.done .ck{background:#16a34a;color:#fff;border-color:#16a34a}
+.me{width:16px;height:16px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px #2563eb88}
+.num{background:transparent;border:0}.num div{width:24px;height:24px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 3px #0006}
+#msg{font-size:12px;color:#b91c1c;padding:0 12px}
+</style></head><body>
+<header><h1 id="h"></h1><div class="s" id="sub"></div><div class="bar"><i id="prog"></i></div></header>
+<div id="map"></div>
+<div class="tools">
+  <button class="b1" id="loc">📍 Where am I?</button>
+  <a class="b2" id="form" target="_blank">📋 Open form</a>
+  <button class="b3" id="fit">🗺️ All markets</button>
+</div>
+<div id="msg"></div>
+<div id="next"></div>
+<h2>Google Maps routes (open one by one, tap Start)</h2>
+<div class="maps" id="maps"></div>
+<h2>My markets (tap ✓ after finishing a market)</h2>
+<div id="list"></div>
+<script>
+const D={"wd": "BL5603", "name": "Maruthi", "slug": "maruthi", "c": "#e6194b", "form": "", "links": [{"k": 1, "a": 1, "b": 9, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=14.805465,75.425122&waypoints=14.756318,75.371510%7C14.728579,75.367922%7C14.726492,75.388552%7C14.741513,75.402135%7C14.755932,75.405998%7C14.731068,75.423844%7C14.759037,75.437168%7C14.776880,75.447697"}, {"k": 2, "a": 10, "b": 18, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=14.897062,75.544893&waypoints=14.841303,75.400356%7C14.868166,75.405503%7C14.883494,75.396231%7C14.907665,75.485593%7C14.998051,75.529221%7C15.049055,75.559801%7C14.986738,75.595277%7C14.922371,75.531414"}, {"k": 3, "a": 19, "b": 27, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=14.864288,75.692590&waypoints=14.864147,75.539951%7C14.827842,75.563933%7C14.894683,75.609980%7C14.935097,75.618552%7C14.940196,75.614732%7C14.944964,75.649338%7C14.946993,75.679453%7C14.923907,75.658133"}, {"k": 4, "a": 28, "b": 36, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=14.785115,75.567034&waypoints=14.500833,76.100133%7C14.417414,75.900624%7C14.476565,75.890956%7C14.808490,75.690724%7C14.817517,75.659960%7C14.802736,75.634243%7C14.832128,75.608076%7C14.788434,75.592783"}, {"k": 5, "a": 37, "b": 45, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=14.590039,75.258938&waypoints=14.766937,75.540415%7C14.803612,75.525571%7C14.777514,75.494920%7C14.697485,75.442579%7C14.716806,75.395430%7C14.694138,75.387379%7C14.688950,75.360488%7C14.588819,75.304065"}, {"k": 6, "a": 46, "b": 54, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=14.656133,75.209612&waypoints=14.659642,75.280073%7C14.675741,75.299388%7C14.713894,75.293189%7C14.723121,75.267038%7C14.736100,75.243914%7C14.702170,75.212892%7C14.710096,75.182084%7C14.680871,75.187503"}, {"k": 7, "a": 55, "b": 63, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=14.767276,75.334758&waypoints=14.640254,75.214646%7C14.631748,75.152111%7C14.647990,75.139498%7C14.745864,75.141835%7C14.784030,75.176735%7C14.797879,75.209556%7C14.795239,75.245788%7C14.763271,75.313184"}, {"k": 8, "a": 64, "b": 72, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=15.624994,75.266491&waypoints=14.775625,75.348724%7C14.840916,75.313502%7C14.870138,75.224626%7C14.879589,75.253925%7C14.893933,75.256127%7C14.960485,75.381212%7C14.962985,75.398930%7C15.192816,75.067521"}, {"k": 9, "a": 73, "b": 73, "url": "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=15.680773,75.241881"}], "m": [{"v": 1, "id": "BL5603-M03895", "n": "Kerimattihalli", "cat": "Small · Near", "pop": 1019, "lat": 14.756318, "lon": 75.37151}, {"v": 2, "id": "BL5603-M04290", "n": "Hirelingadahalli", "cat": "Small · Near", "pop": 864, "lat": 14.728579, "lon": 75.367922}, {"v": 3, "id": "BL5603-M04315", "n": "Kallapura", "cat": "Small · Near", "pop": 712, "lat": 14.726492, "lon": 75.388552}, {"v": 4, "id": "BL5603-M04119", "n": "Lingapura", "cat": "Small · Near", "pop": 1121, "lat": 14.741513, "lon": 75.402135}, {"v": 5, "id": "BL5603-M03900", "n": "Kanakapura", "cat": "Big · Near", "pop": 1335, "lat": 14.755932, "lon": 75.405998}, {"v": 6, "id": "BL5603-M04244", "n": "Hombaradi", "cat": "Small · Near", "pop": 1076, "lat": 14.731068, "lon": 75.423844}, {"v": 7, "id": "BL5603-M03839", "n": "Nelogalla", "cat": "Big · Near", "pop": 1448, "lat": 14.759037, "lon": 75.437168}, {"v": 8, "id": "BL5603-M03470", "n": "Kallihala", "cat": "Small · Near", "pop": 1251, "lat": 14.77688, "lon": 75.447697}, {"v": 9, "id": "BL5603-M02883", "n": "Yattinahalli", "cat": "Small · Near", "pop": 869, "lat": 14.805465, "lon": 75.425122}, {"v": 10, "id": "BL5603-M02176", "n": "Ganajura", "cat": "Small · Near", "pop": 778, "lat": 14.841303, "lon": 75.400356}, {"v": 11, "id": "BL5603-M01844", "n": "Kolura", "cat": "Big · Near", "pop": 1917, "lat": 14.868166, "lon": 75.405503}, {"v": 12, "id": "BL5603-M01700", "n": "Kalasura", "cat": "Big · Near", "pop": 1341, "lat": 14.883494, "lon": 75.396231}, {"v": 13, "id": "BL5603-M01482", "n": "Konanatambigi", "cat": "Big · Near", "pop": 1340, "lat": 14.907665, "lon": 75.485593}, {"v": 14, "id": "BL5603-M00918", "n": "Siddapura", "cat": "Big · Far", "pop": 1333, "lat": 14.998051, "lon": 75.529221}, {"v": 15, "id": "BL5603-M00754", "n": "Suranagi", "cat": "Big · Far", "pop": 3014, "lat": 15.049055, "lon": 75.559801}, {"v": 16, "id": "BL5603-M01004", "n": "Balehosuru", "cat": "Big · Far", "pop": 2874, "lat": 14.986738, "lon": 75.595277}, {"v": 17, "id": "BL5603-M01397", "n": "Handiganuru", "cat": "Small · Far", "pop": 1166, "lat": 14.922371, "lon": 75.531414}, {"v": 18, "id": "BL5603-M01562", "n": "Chinnura", "cat": "Small · Far", "pop": 1056, "lat": 14.897062, "lon": 75.544893}, {"v": 19, "id": "BL5603-M01887", "n": "Haleritti", "cat": "Big · Near", "pop": 1546, "lat": 14.864147, "lon": 75.539951}, {"v": 20, "id": "BL5603-M02444", "n": "Basapura", "cat": "Big · Far", "pop": 1834, "lat": 14.827842, "lon": 75.563933}, {"v": 21, "id": "BL5603-M01582", "n": "Negalur", "cat": "Big · Far", "pop": 4421, "lat": 14.894683, "lon": 75.60998}, {"v": 22, "id": "BL5603-M01334", "n": "Marola", "cat": "Big · Far", "pop": 1706, "lat": 14.935097, "lon": 75.618552}, {"v": 23, "id": "BL5603-M01307", "n": "Halagi", "cat": "Small · Far", "pop": 1185, "lat": 14.940196, "lon": 75.614732}, {"v": 24, "id": "BL5603-M01282", "n": "Niralagi", "cat": "Small · Far", "pop": 1007, "lat": 14.944964, "lon": 75.649338}, {"v": 25, "id": "BL5603-M01269", "n": "Mevundi", "cat": "Small · Far", "pop": 1166, "lat": 14.946993, "lon": 75.679453}, {"v": 26, "id": "BL5603-M01389", "n": "Belavigi", "cat": "Big · Far", "pop": 1652, "lat": 14.923907, "lon": 75.658133}, {"v": 27, "id": "BL5603-M01880", "n": "Havanuru", "cat": "Big · Far", "pop": 3036, "lat": 14.864288, "lon": 75.69259}, {"v": 28, "id": "BL5603-M06217", "n": "Kitturu", "cat": "Small · Far", "pop": 967, "lat": 14.500833, "lon": 76.100133}, {"v": 29, "id": "BL5603-M06851", "n": "Naganuru", "cat": "Small · Far", "pop": 1265, "lat": 14.417414, "lon": 75.900624}, {"v": 30, "id": "BL5603-M06332", "n": "Market_5932", "cat": "Big · Far", "pop": 3755, "lat": 14.476565, "lon": 75.890956}, {"v": 31, "id": "BL5603-M02804", "n": "Mailara", "cat": "Big · Far", "pop": 2415, "lat": 14.80849, "lon": 75.690724}, {"v": 32, "id": "BL5603-M02610", "n": "Kancharagatti", "cat": "Small · Far", "pop": 1142, "lat": 14.817517, "lon": 75.65996}, {"v": 33, "id": "BL5603-M02928", "n": "Timmapura", "cat": "Small · Far", "pop": 737, "lat": 14.802736, "lon": 75.634243}, {"v": 34, "id": "BL5603-M02361", "n": "Shivanagara", "cat": "Small · Far", "pop": 864, "lat": 14.832128, "lon": 75.608076}, {"v": 35, "id": "BL5603-M03206", "n": "Kuragunda", "cat": "Small · Far", "pop": 1144, "lat": 14.788434, "lon": 75.592783}, {"v": 36, "id": "BL5603-M03271", "n": "Bharadi", "cat": "Small · Near", "pop": 1207, "lat": 14.785115, "lon": 75.567034}, {"v": 37, "id": "BL5603-M03685", "n": "Kalledevara", "cat": "Small · Near", "pop": 1195, "lat": 14.766937, "lon": 75.540415}, {"v": 38, "id": "BL5603-M02914", "n": "Kanavalli", "cat": "Big · Near", "pop": 3480, "lat": 14.803612, "lon": 75.525571}, {"v": 39, "id": "BL5603-M03453", "n": "Katenahalli", "cat": "Big · Near", "pop": 1290, "lat": 14.777514, "lon": 75.49492}, {"v": 40, "id": "BL5603-M04730", "n": "Malluru", "cat": "Big · Near", "pop": 2209, "lat": 14.697485, "lon": 75.442579}, {"v": 41, "id": "BL5603-M04444", "n": "Kurabagonda", "cat": "Big · Near", "pop": 2098, "lat": 14.716806, "lon": 75.39543}, {"v": 42, "id": "BL5603-M04767", "n": "Hediggonda", "cat": "Big · Near", "pop": 1587, "lat": 14.694138, "lon": 75.387379}, {"v": 43, "id": "BL5603-M04835", "n": "Kaginelli", "cat": "Big · Near", "pop": 2259, "lat": 14.68895, "lon": 75.360488}, {"v": 44, "id": "BL5603-M05938", "n": "Madlura", "cat": "Big · Far", "pop": 1304, "lat": 14.588819, "lon": 75.304065}, {"v": 45, "id": "BL5603-M05931", "n": "Kachavi", "cat": "Small · Far", "pop": 995, "lat": 14.590039, "lon": 75.258938}, {"v": 46, "id": "BL5603-M05274", "n": "Kelavarakoppa", "cat": "Small · Near", "pop": 1100, "lat": 14.659642, "lon": 75.280073}, {"v": 47, "id": "BL5603-M05017", "n": "Hirebasuru", "cat": "Small · Near", "pop": 1123, "lat": 14.675741, "lon": 75.299388}, {"v": 48, "id": "BL5603-M04495", "n": "Uppanasi", "cat": "Big · Near", "pop": 1822, "lat": 14.713894, "lon": 75.293189}, {"v": 49, "id": "BL5603-M04359", "n": "Heruru", "cat": "Big · Near", "pop": 1335, "lat": 14.723121, "lon": 75.267038}, {"v": 50, "id": "BL5603-M04184", "n": "Hirehullala", "cat": "Small · Near", "pop": 783, "lat": 14.7361, "lon": 75.243914}, {"v": 51, "id": "BL5603-M04664", "n": "Malagunda", "cat": "Big · Far", "pop": 1550, "lat": 14.70217, "lon": 75.212892}, {"v": 52, "id": "BL5603-M04567", "n": "Kallapura", "cat": "Small · Far", "pop": 989, "lat": 14.710096, "lon": 75.182084}, {"v": 53, "id": "BL5603-M04932", "n": "Shadaguppi", "cat": "Big · Far", "pop": 1653, "lat": 14.680871, "lon": 75.187503}, {"v": 54, "id": "BL5603-M05317", "n": "Sheshagiri", "cat": "Small · Far", "pop": 1066, "lat": 14.656133, "lon": 75.209612}, {"v": 55, "id": "BL5603-M05520", "n": "Inam Lakamapura", "cat": "Small · Far", "pop": 814, "lat": 14.640254, "lon": 75.214646}, {"v": 56, "id": "BL5603-M05615", "n": "Gondi", "cat": "Small · Far", "pop": 1132, "lat": 14.631748, "lon": 75.152111}, {"v": 57, "id": "BL5603-M05440", "n": "Hirekamshi", "cat": "Small · Far", "pop": 1064, "lat": 14.64799, "lon": 75.139498}, {"v": 58, "id": "BL5603-M04058", "n": "Dolleshvara", "cat": "Small · Far", "pop": 921, "lat": 14.745864, "lon": 75.141835}, {"v": 59, "id": "BL5603-M03305", "n": "Araleshvara", "cat": "Big · Far", "pop": 1333, "lat": 14.78403, "lon": 75.176735}, {"v": 60, "id": "BL5603-M03040", "n": "Kanchinegalura", "cat": "Big · Near", "pop": 1889, "lat": 14.797879, "lon": 75.209556}, {"v": 61, "id": "BL5603-M03085", "n": "Shankrikoppa", "cat": "Small · Near", "pop": 1109, "lat": 14.795239, "lon": 75.245788}, {"v": 62, "id": "BL5603-M03756", "n": "Kulenura", "cat": "Small · Near", "pop": 1081, "lat": 14.763271, "lon": 75.313184}, {"v": 63, "id": "BL5603-M03687", "n": "Market_3472", "cat": "Small · Near", "pop": 740, "lat": 14.767276, "lon": 75.334758}, {"v": 64, "id": "BL5603-M03509", "n": "Hosalli", "cat": "Small · Near", "pop": 981, "lat": 14.775625, "lon": 75.348724}, {"v": 65, "id": "BL5603-M02187", "n": "Naganura", "cat": "Small · Near", "pop": 983, "lat": 14.840916, "lon": 75.313502}, {"v": 66, "id": "BL5603-M01822", "n": "Masanakatti", "cat": "Big · Near", "pop": 1702, "lat": 14.870138, "lon": 75.224626}, {"v": 67, "id": "BL5603-M01731", "n": "Niralagi", "cat": "Big · Near", "pop": 1411, "lat": 14.879589, "lon": 75.253925}, {"v": 68, "id": "BL5603-M01605", "n": "Kundura", "cat": "Big · Near", "pop": 3614, "lat": 14.893933, "lon": 75.256127}, {"v": 69, "id": "BL5603-M01202", "n": "Kalalakonda", "cat": "Small · Near", "pop": 871, "lat": 14.960485, "lon": 75.381212}, {"v": 70, "id": "BL5603-M01188", "n": "Jallapura", "cat": "Big · Far", "pop": 2163, "lat": 14.962985, "lon": 75.39893}, {"v": 71, "id": "BL5603-M00294", "n": "Ganjigatti", "cat": "Big · Far", "pop": 1504, "lat": 15.192816, "lon": 75.067521}, {"v": 72, "id": "BL5603-M00093", "n": "Hebbala", "cat": "Big · Far", "pop": 1623, "lat": 15.624994, "lon": 75.266491}, {"v": 73, "id": "BL5603-M00021", "n": "Hanchinala", "cat": "Big · Far", "pop": 3791, "lat": 15.680773, "lon": 75.241881}]};
+const KEY='done_'+D.wd+'_'+D.slug;
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+document.getElementById('h').textContent=D.name+' · '+D.wd;
+document.getElementById('form').href=D.form||'#';
+if(!D.form)document.getElementById('form').style.display='none';
+const map=L.map('map',{zoomControl:true});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'});
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+L.control.layers({'Street':osm,'Satellite':sat}).addTo(map);
+const pts=D.m.map(m=>[m.lat,m.lon]);
+L.polyline(pts,{color:D.c,weight:3,opacity:.7,dashArray:'6 6'}).addTo(map);
+const icon=(m)=>L.divIcon({className:'num',iconSize:[24,24],iconAnchor:[12,12],html:`<div style="background:${done[m.id]?'#16a34a':D.c}">${m.v}</div>`});
+const nav=(m)=>`https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${m.lat},${m.lon}`;
+const markers=D.m.map(m=>L.marker([m.lat,m.lon],{icon:icon(m)}).addTo(map)
+  .bindPopup(`<b>${m.v}. ${m.n}</b><br>${m.cat}<br>${m.pop.toLocaleString('en-IN')} people<br><a target="_blank" href="${nav(m)}">Navigate ↗</a>`));
+const fitAll=()=>map.fitBounds(L.latLngBounds(pts).pad(.1));fitAll();
+document.getElementById('fit').onclick=fitAll;
+document.getElementById('maps').innerHTML=D.links.map(l=>`<a target="_blank" href="${l.url}">Map ${l.k} · markets ${l.a}–${l.b}</a>`).join('');
+let me=null,meMarker=null,acc=null,followed=false;
+const km=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+function render(){
+  const n=Object.keys(done).filter(k=>done[k]).length;
+  document.getElementById('sub').textContent=`${D.m.length} markets · ${n} done · ${D.m.length-n} left`;
+  document.getElementById('prog').style.width=(100*n/D.m.length)+'%';
+  document.getElementById('list').innerHTML=D.m.map(m=>{
+    const d=me?` · ${km(me[0],me[1],m.lat,m.lon).toFixed(1)} km away`:'';
+    return `<div class="m ${done[m.id]?'done':''}"><div class="n" style="background:${done[m.id]?'#16a34a':D.c}">${m.v}</div>
+      <div class="t"><b>${m.n}</b><small>${m.cat}${d}</small></div>
+      <a class="go" target="_blank" href="${nav(m)}">Go</a><button class="ck" data-id="${m.id}">✓</button></div>`}).join('');
+  document.querySelectorAll('.ck').forEach(b=>b.onclick=()=>{const id=b.dataset.id;done[id]=!done[id];save();
+    const i=D.m.findIndex(x=>x.id===id);markers[i].setIcon(icon(D.m[i]));render();});
+  const nx=document.getElementById('next');
+  const todo=D.m.filter(m=>!done[m.id]);
+  if(!todo.length){nx.style.display='block';nx.innerHTML='<b>🎉 All markets done!</b>';return;}
+  let pick=todo[0],txt='Next on your route';
+  if(me){pick=todo.reduce((a,b)=>km(me[0],me[1],a.lat,a.lon)<=km(me[0],me[1],b.lat,b.lon)?a:b);txt='Nearest market not done';}
+  nx.style.display='block';
+  nx.innerHTML=`${txt}:<br><b>${pick.v}. ${pick.n}</b>${me?' · '+km(me[0],me[1],pick.lat,pick.lon).toFixed(1)+' km':''}<br><a target="_blank" href="${nav(pick)}">Navigate ↗</a>`;
+}
+document.getElementById('loc').onclick=()=>{
+  const msg=document.getElementById('msg');msg.textContent='';
+  if(!navigator.geolocation){msg.textContent='Location is not available on this phone/browser.';return;}
+  msg.style.color='#334155';msg.textContent='Finding your location… (turn GPS / Location ON)';followed=false;
+  navigator.geolocation.watchPosition(p=>{
+    me=[p.coords.latitude,p.coords.longitude];msg.textContent='';
+    if(!meMarker){meMarker=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:1000}).addTo(map).bindTooltip('You are here');
+      acc=L.circle(me,{radius:p.coords.accuracy,color:'#2563eb',weight:1,fillOpacity:.1}).addTo(map);}
+    else{meMarker.setLatLng(me);acc.setLatLng(me).setRadius(p.coords.accuracy);}
+    if(!followed){map.setView(me,13);followed=true;}
+    render();
+  },e=>{msg.style.color='#b91c1c';msg.textContent='Could not get location: '+e.message+'. Turn Location ON and allow it for this page.';},
+  {enableHighAccuracy:true,maximumAge:15000,timeout:20000});
+};
+render();
+</script></body></html>
